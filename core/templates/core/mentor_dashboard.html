@@ -1,0 +1,195 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard | MentorHub</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- LEFT SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                Mentor<span>Hub.</span>
+            </div>
+
+            <p class="sidebar-label">MENTOR MENU</p>
+
+            <nav class="sidebar-nav">
+
+    <a href="{% url 'mentor_dashboard' %}" class="sidebar-link active">
+        <span>▦</span> Dashboard
+    </a>
+
+    <a href="{% url 'mentor_projects' %}" class="sidebar-link">
+        <span>📁</span> Assigned Projects
+    </a>
+
+    <a href="{% url 'mentor_submissions' %}" class="sidebar-link">
+        <span>📄</span> Submissions
+    </a>
+
+    <a href="{% url 'mentor_reviews' %}" class="sidebar-link">
+        <span>✓</span> Reviews
+    </a>
+
+</nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">M</div>
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <small>Mentor</small>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-logout">
+                        ↪ Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <section class="welcome-section">
+                <h1>Welcome, {{ request.user.username }}!</h1>
+                <p>
+                    Welcome to your MentorHub Mentor Portal.
+                    Manage student projects and review submissions.
+                </p>
+            </section>
+
+
+            <!-- OVERVIEW -->
+
+            <h2 class="section-heading">Mentor Overview</h2>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Assigned Projects</p>
+                    <h2>--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Student Submissions</p>
+                    <h2>--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pending Reviews</p>
+                    <h2>--</h2>
+                </div>
+
+            </section>
+
+
+            <!-- ASSIGNED PROJECTS -->
+
+            <section id="projects" class="dashboard-section">
+
+                <h2 class="section-heading">Assigned Projects</h2>
+
+                <div class="project-grid">
+
+                    <div class="project-card">
+                        <h3>Assigned Projects</h3>
+
+                        <p>
+                            View projects assigned to you and
+                            monitor student progress.
+                        </p>
+
+                        <a href="{% url 'mentor_projects' %}" class="primary-button">
+                          View Projects
+                        </a>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SUBMISSIONS -->
+
+            <section id="submissions" class="dashboard-section">
+
+                <h2 class="section-heading">Student Submissions</h2>
+
+                <div class="submission-section">
+
+                    <p>
+                        Review student project submissions,
+                        descriptions and uploaded files.
+                    </p>
+
+                    <p>
+                        Student submission details will appear here
+                        when mentor submission functionality is connected.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- REVIEWS -->
+
+            <section id="reviews" class="dashboard-section">
+
+                <h2 class="section-heading">Review Projects</h2>
+
+                <div class="project-grid">
+
+                    <div class="project-card">
+                        <h3>Approve Submissions</h3>
+                        <p>
+                            Review completed student work and
+                            approve suitable submissions.
+                        </p>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Reject Submissions</h3>
+                        <p>
+                            Provide feedback and request
+                            necessary corrections from students.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer class="footer">
+                <p>© 2026 MentorHub. Mentor Portal.</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Projects | MentorHub</title>
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">Mentor<span>Hub.</span></div>
+        <p class="sidebar-label">MENTOR MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'mentor_dashboard' %}" class="sidebar-link">▦ Dashboard</a>
+            <a href="{% url 'mentor_projects' %}" class="sidebar-link active">📁 Assigned Projects</a>
+            <a href="{% url 'mentor_submissions' %}" class="sidebar-link">📄 Submissions</a>
+            <a href="{% url 'mentor_reviews' %}" class="sidebar-link">✓ Reviews</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">M</div>
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Mentor</small>
+                </div>
+            </div>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">↪ Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <section class="welcome-section">
+            <h1>Assigned Projects</h1>
+            <p>View and monitor projects assigned to you.</p>
+        </section>
+
+        <h2 class="section-heading">My Assigned Projects</h2>
+
+        <div class="submission-section">
+
+            {% for assignment in assignments %}
+                <div class="project-card">
+                    <h3>{{ assignment.project.title }}</h3>
+
+                    <p>
+                        <strong>Student:</strong>
+                        {{ assignment.project.student.user.username }}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ assignment.project.description }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ assignment.project.get_status_display }}
+                    </p>
+
+                    <p>
+                        <strong>Assigned Date:</strong>
+                        {{ assignment.assigned_at|date:"d M Y" }}
+                    </p>
+                </div>
+            {% empty %}
+                <p class="empty-message">
+                    No projects have been assigned to you yet.
+                </p>
+            {% endfor %}
+
+        </div>
+
+        <footer class="footer">
+            © 2026 MentorHub. Mentor Portal.
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

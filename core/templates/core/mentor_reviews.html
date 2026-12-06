@@ -1,0 +1,104 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews | MentorHub</title>
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">Mentor<span>Hub.</span></div>
+        <p class="sidebar-label">MENTOR MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'mentor_dashboard' %}" class="sidebar-link">▦ Dashboard</a>
+            <a href="{% url 'mentor_projects' %}" class="sidebar-link">📁 Assigned Projects</a>
+            <a href="{% url 'mentor_submissions' %}" class="sidebar-link">📄 Submissions</a>
+            <a href="{% url 'mentor_reviews' %}" class="sidebar-link active">✓ Reviews</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">M</div>
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Mentor</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">↪ Logout</button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <section class="welcome-section">
+            <h1>Project Reviews</h1>
+            <p>View your previous reviews and decisions.</p>
+        </section>
+
+        <h2 class="section-heading">My Reviews</h2>
+
+        <div class="submission-section">
+
+            {% for review in reviews %}
+
+                <div class="project-card">
+
+                    <h3>{{ review.submission.project.title }}</h3>
+
+                    <p>
+                        <strong>Submission:</strong>
+                        Version {{ review.submission.version }}
+                    </p>
+
+                    <p>
+                        <strong>Decision:</strong>
+                        {{ review.get_decision_display }}
+                    </p>
+
+                    <p>
+                        <strong>Comments:</strong>
+                        {{ review.comments }}
+                    </p>
+
+                    <p>
+                        <strong>Reviewed Date:</strong>
+                        {{ review.reviewed_at|date:"d M Y" }}
+                    </p>
+
+                </div>
+
+            {% empty %}
+
+                <p class="empty-message">
+                    No project reviews are available yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        <footer class="footer">
+            © 2026 MentorHub. Mentor Portal.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

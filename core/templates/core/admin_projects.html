@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Projects - MentorHub</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #26334a;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #f4f6f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .stat-card h2 {
+            color: #26334a;
+            margin-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #26334a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>MentorHub - Manage Projects</h1>
+
+    <p>View and monitor all student project records.</p>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2>{{ total_projects }}</h2>
+            <p>Total Projects</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ total_submissions }}</h2>
+            <p>Total Submissions</p>
+        </div>
+
+    </div>
+
+    <h2>All Student Projects</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Project ID</th>
+                <th>Project Title</th>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Status</th>
+                <th>Submissions</th>
+                <th>Created Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for project in projects %}
+
+                <tr>
+                    <td>{{ project.id }}</td>
+
+                    <td>{{ project.title }}</td>
+
+                    <td>{{ project.student.user.username }}</td>
+
+                    <td>{{ project.student.student_id }}</td>
+
+                    <td class="status">
+                        {{ project.get_status_display }}
+                    </td>
+
+                    <td>{{ project.submissions.count }}</td>
+
+                    <td>
+                        {{ project.created_at|date:"d M Y" }}
+                    </td>
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="7">No projects available.</td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

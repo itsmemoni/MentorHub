@@ -1,0 +1,270 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coordinator Dashboard - MentorHub</title>
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+
+    <style>
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .overview-card, .submission-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
+        }
+
+        .overview-card h2 {
+            font-size: 28px;
+            color: #7357D9;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #F4F1FF;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        @media(max-width: 768px) {
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            Mentor<span>Hub</span>
+        </div>
+
+<p class="sidebar-label">COORDINATOR MENU</p>
+<nav class="sidebar-nav">
+
+    <a href="{% url 'coordinator_dashboard' %}"
+       class="sidebar-link active">
+        <span>▦</span> Dashboard
+    </a>
+
+    <a href="#projects" class="sidebar-link">
+        <span>📁</span> All Projects
+    </a>
+
+    <a href="#submissions" class="sidebar-link">
+        <span>📄</span> Submissions
+    </a>
+
+    <a href="{% url 'assign_mentor' %}" class="sidebar-link">
+        <span>👥</span> Assign Mentors
+    </a>
+
+</nav>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+                <div class="user-avatar">C</div>
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Coordinator</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <h1>Coordinator Dashboard</h1>
+
+        <p>Welcome, {{ request.user.username }}!</p>
+
+        <p>
+            Monitor student projects and submission progress
+            in MentorHub.
+        </p>
+
+        <!-- OVERVIEW -->
+        <section>
+
+            <h2 class="section-heading">Dashboard Overview</h2>
+
+            <div class="overview-grid">
+
+                <div class="overview-card">
+                    <p>Total Projects</p>
+                    <h2>{{ total_projects }}</h2>
+                </div>
+
+                <div class="overview-card">
+                    <p>Total Submissions</p>
+                    <h2>{{ total_submissions }}</h2>
+                </div>
+
+                <div class="overview-card">
+                    <p>Pending Submissions</p>
+                    <h2>{{ pending_submissions }}</h2>
+                </div>
+
+                <div class="overview-card">
+                    <p>Accepted Submissions</p>
+                    <h2>{{ accepted_submissions }}</h2>
+                </div>
+
+                <div class="overview-card">
+                    <p>Rejected Submissions</p>
+                    <h2>{{ rejected_submissions }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ALL PROJECTS -->
+        <section id="projects" style="margin-top:40px;">
+
+            <h2 class="section-heading">All Student Projects</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for project in projects %}
+
+                        <tr>
+                            <td>{{ project.title }}</td>
+                            <td>{{ project.student.user.username }}</td>
+                            <td>{{ project.student.student_id }}</td>
+                            <td class="status">
+                                {{ project.get_status_display }}
+                            </td>
+                            <td>{{ project.created_at|date:"d M Y" }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5">No projects available.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ALL SUBMISSIONS -->
+        <section id="submissions" style="margin-top:40px;">
+
+            <h2 class="section-heading">Submission History</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Student</th>
+                            <th>Version</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Submitted Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for submission in submissions %}
+
+                        <tr>
+                            <td>{{ submission.project.title }}</td>
+                            <td>{{ submission.submitted_by.username }}</td>
+                            <td>V{{ submission.version }}</td>
+                            <td>{{ submission.description|truncatewords:10 }}</td>
+                            <td class="status">
+                                {{ submission.get_status_display }}
+                            </td>
+                            <td>
+                                {{ submission.submitted_at|date:"d M Y" }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6">No submissions available.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

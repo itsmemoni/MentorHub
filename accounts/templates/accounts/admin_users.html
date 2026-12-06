@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users - MentorHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #26334a;
+        }
+
+        .add-button {
+            display: inline-block;
+            background: #26334a;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #26334a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .messages {
+            color: green;
+            margin-bottom: 15px;
+        }
+
+        .status-button {
+            color: white;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .deactivate-button {
+            background: #dc3545;
+        }
+
+        .activate-button {
+            background: #198754;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>MentorHub - Manage Users</h1>
+
+    <p>View all registered users and their roles.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'admin_create_user' %}" class="add-button">
+        + Add New User
+    </a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Account Status</th>
+                <th>Date Joined</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+
+                    <td>{{ user.email|default:"Not provided" }}</td>
+
+                    <td>
+                        {% if user.is_superuser %}
+                            Superuser
+                        {% elif user.profile %}
+                            {{ user.profile.get_role_display }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span style="color:green;">Active</span>
+                        {% else %}
+                            <span style="color:red;">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user.date_joined|date:"d M Y" }}</td>
+
+                    <td>
+                        {% if user.id == request.user.id %}
+                            Current Account
+
+                        {% elif user.is_superuser %}
+                            Protected
+
+                        {% else %}
+                            <form method="POST"
+                                  action="{% url 'toggle_user_status' user.id %}">
+                                {% csrf_token %}
+
+                                {% if user.is_active %}
+                                    <button type="submit"
+                                            class="status-button deactivate-button">
+                                        Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="submit"
+                                            class="status-button activate-button">
+                                        Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p style="margin-top: 25px;">
+        <a href="{% url 'admin_dashboard' %}">
+            Back to Admin Dashboard
+        </a>
+    </p>
+
+</div>
+</body>
+</html>

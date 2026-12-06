@@ -1,0 +1,25 @@
+
+services:
+  - type: web
+    name: mentorhub
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.11
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mentorhub-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: mentorhub.onrender.com
+
+databases:
+  - name: mentorhub-db
+    databaseName: mentorhub
+    user: mentorhub

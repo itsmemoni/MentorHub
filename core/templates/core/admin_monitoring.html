@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Monitoring - MentorHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #243447;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #243447;
+            color: white;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        ← Back to Admin Dashboard
+    </a>
+
+    <h1>System Monitoring</h1>
+    <p>Monitor users, projects, submissions and recorded system activities.</p>
+
+    <div class="section">
+        <h2>User Statistics</h2>
+
+        <div class="summary">
+            <div class="card">
+                <h3>Total Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Active Users</h3>
+                <p>{{ active_users }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Inactive Users</h3>
+                <p>{{ inactive_users }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Students</h3>
+                <p>{{ total_students }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Mentors</h3>
+                <p>{{ total_mentors }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Coordinators</h3>
+                <p>{{ total_coordinators }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Project Statistics</h2>
+
+        <div class="summary">
+            <div class="card">
+                <h3>Total Projects</h3>
+                <p>{{ total_projects }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Submissions</h3>
+                <p>{{ total_submissions }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Pending</h3>
+                <p>{{ pending_submissions }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Accepted</h3>
+                <p>{{ accepted_submissions }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Rejected</h3>
+                <p>{{ rejected_submissions }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Recent System Activities</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>User</th>
+                    <th>Entity</th>
+                    <th>Result</th>
+                    <th>Date and Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for activity in recent_activities %}
+                <tr>
+                    <td>{{ activity.action }}</td>
+                    <td>
+                        {% if activity.actor %}
+                            {{ activity.actor.username }}
+                        {% else %}
+                            Unknown
+                        {% endif %}
+                    </td>
+                    <td>{{ activity.entity_type }}</td>
+                    <td>{{ activity.result }}</td>
+                    <td>{{ activity.timestamp|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        No audit records available yet.
+                        Activity logging will appear here once integrated.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

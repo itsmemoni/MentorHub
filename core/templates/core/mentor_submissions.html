@@ -1,0 +1,286 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Submissions | MentorHub</title>
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+
+    <style>
+        .status-badge {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #D1F2E1;
+            color: #196C43;
+        }
+
+        .status-rejected {
+            background: #F8D7DA;
+            color: #842029;
+        }
+
+        .review-box {
+            margin-top: 18px;
+            padding: 16px;
+            background: #F7F8FC;
+            border-radius: 10px;
+        }
+
+        .review-box h4 {
+            margin-top: 0;
+        }
+
+        .review-comment {
+            padding: 12px;
+            background: white;
+            border-left: 4px solid #A995FF;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .feedback-textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .reject-button {
+            background: #D64550;
+            color: white;
+            padding: 10px 17px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .reject-button:hover {
+            background: #B52F3A;
+        }
+
+        .submission-divider {
+            border: none;
+            border-top: 1px solid #E5E7EB;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">Mentor<span>Hub.</span></div>
+        <p class="sidebar-label">MENTOR MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'mentor_dashboard' %}" class="sidebar-link">▦ Dashboard</a>
+            <a href="{% url 'mentor_projects' %}" class="sidebar-link">📁 Assigned Projects</a>
+            <a href="{% url 'mentor_submissions' %}" class="sidebar-link active">📄 Submissions</a>
+            <a href="{% url 'mentor_reviews' %}" class="sidebar-link">✓ Reviews</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+                <div class="user-avatar">M</div>
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Mentor</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">↪ Logout</button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="submission-section">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="welcome-section">
+            <h1>Student Submissions</h1>
+            <p>View project progress and submitted files from your students.</p>
+        </section>
+
+        <h2 class="section-heading">Submission History</h2>
+
+        <div class="submission-section">
+
+            {% for submission in submissions %}
+
+                <div class="project-card">
+
+                    <h3>{{ submission.project.title }}</h3>
+
+                    <p>
+                        <strong>Student:</strong>
+                        {{ submission.submitted_by.username }}
+                    </p>
+
+                    <p>
+                        <strong>Version:</strong>
+                        {{ submission.version }}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ submission.description }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if submission.status == 'PENDING' %}
+                            <span class="status-badge status-pending">Pending</span>
+                        {% elif submission.status == 'ACCEPTED' %}
+                            <span class="status-badge status-accepted">Accepted</span>
+                        {% elif submission.status == 'REJECTED' %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        {{ submission.submitted_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    {% if submission.file %}
+                        <a href="{{ submission.file.url }}"
+                           class="primary-button"
+                           target="_blank">
+                            View Uploaded File
+                        </a>
+                    {% endif %}
+
+                    <hr class="submission-divider">
+
+                    <div class="review-box">
+
+                        <h4>Mentor Review</h4>
+
+                        {% if submission.status == 'PENDING' %}
+
+                            <p>This submission is waiting for your review.</p>
+
+                            <form method="POST"
+                                  action="{% url 'review_submission' submission.id %}">
+
+                                {% csrf_token %}
+
+                                <label for="comments-{{ submission.id }}">
+                                    <strong>Feedback Comments</strong>
+                                </label>
+
+                                <textarea
+                                    id="comments-{{ submission.id }}"
+                                    name="comments"
+                                    rows="4"
+                                    class="feedback-textarea"
+                                    placeholder="Enter your feedback for the student..."
+                                    required></textarea>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="ACCEPTED"
+                                    class="primary-button">
+                                    Approve Submission
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="REJECTED"
+                                    class="reject-button">
+                                    Reject Submission
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            {% for review in submission.reviews.all %}
+
+                                <p>
+                                    <strong>Review Decision:</strong>
+
+                                    {% if review.decision == 'ACCEPTED' %}
+                                        <span class="status-badge status-accepted">Accepted</span>
+                                    {% elif review.decision == 'REJECTED' %}
+                                        <span class="status-badge status-rejected">Rejected</span>
+                                    {% endif %}
+                                </p>
+
+                                <div class="review-comment">
+                                    <strong>Feedback:</strong>
+                                    <p>{{ review.comments }}</p>
+
+                                    <small>
+                                        Reviewed by {{ review.mentor.username }}
+                                        on {{ review.reviewed_at|date:"d M Y, h:i A" }}
+                                    </small>
+                                </div>
+
+                            {% empty %}
+
+                                <p>No review comments are available.</p>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p class="empty-message">
+                    No student submissions are available yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        <footer class="footer">
+            © 2026 MentorHub. Mentor Portal.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

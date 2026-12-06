@@ -1,0 +1,348 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | MentorHub</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+
+    <header class="topbar">
+
+        <div class="logo">
+            Mentor<span>Hub.</span>
+        </div>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+
+            <a href="#projects">My Projects</a>
+
+            <a href="#submissions">Submissions</a>
+
+            <a href="#reviews">Mentor Reviews</a>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  class="logout-form">
+
+                {% csrf_token %}
+
+                <button type="submit" class="primary-button logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-section">
+
+            <h1>Welcome, {{ request.user.username }}!</h1>
+
+            <p>
+                Welcome to your MentorHub Student Portal.
+                Track your projects and submissions in one place.
+            </p>
+
+        </section>
+
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <h2 class="section-heading">Dashboard Overview</h2>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Total Projects</p>
+
+                <h2>{{ total_projects }}</h2>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Total Submissions</p>
+
+                <h2>{{ total_submissions }}</h2>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Pending Submissions</p>
+
+                <h2>{{ pending_submissions }}</h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- MY PROJECTS -->
+
+        <section id="projects">
+
+            <h2 class="section-heading">My Projects</h2>
+
+            <div class="project-grid">
+
+                {% for project in projects %}
+
+                    <article class="project-card">
+
+                        <h3>{{ project.title }}</h3>
+
+                        <p>{{ project.description }}</p>
+
+                        <p>
+                            <strong>Status:</strong>
+
+                            {% if project.status == 'CREATED' %}
+                                <span class="status status-created">
+                                    Created
+                                </span>
+
+                            {% elif project.status == 'IN_PROGRESS' %}
+                                <span class="status status-in-progress">
+                                    In Progress
+                                </span>
+
+                            {% elif project.status == 'APPROVED' %}
+                                <span class="status status-approved">
+                                    Approved
+                                </span>
+
+                            {% elif project.status == 'REJECTED' %}
+                                <span class="status status-rejected">
+                                    Rejected
+                                </span>
+
+                            {% elif project.status == 'SUBMITTED' %}
+                                <span class="status status-pending">
+                                    Submitted
+                                </span>
+                            {% endif %}
+
+                        </p>
+
+                        <p>
+                            <strong>Created:</strong>
+                            {{ project.created_at|date:"M d, Y" }}
+                        </p>
+
+                        <div class="project-actions">
+
+                            <a href="{% url 'submit_project' project.id %}"
+                               class="primary-button">
+                                Submit Project
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <p class="empty-message">
+                        You haven't created any projects yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            <a href="{% url 'create_project' %}"
+               class="primary-button">
+                + Create New Project
+            </a>
+
+        </section>
+
+
+        <!-- MY SUBMISSIONS -->
+
+        <section id="submissions" style="margin-top: 40px;">
+
+            <h2 class="section-heading">My Submissions</h2>
+
+            <div class="submission-section">
+
+                {% if submissions %}
+
+                    <table class="submission-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Project</th>
+                                <th>Version</th>
+                                <th>Submitted Date</th>
+                                <th>Status</th>
+                                <th>File</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for submission in submissions %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ submission.project.title }}
+                                    </td>
+
+                                    <td>
+                                        V{{ submission.version }}
+                                    </td>
+
+                                    <td>
+                                        {{ submission.submitted_at|date:"M d, Y" }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if submission.status == 'PENDING' %}
+                                            <span class="status status-pending">
+                                                Pending
+                                            </span>
+
+                                        {% elif submission.status == 'ACCEPTED' %}
+                                            <span class="status status-accepted">
+                                                Accepted
+                                            </span>
+
+                                        {% elif submission.status == 'REJECTED' %}
+                                            <span class="status status-rejected">
+                                                Rejected
+                                            </span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if submission.file %}
+
+                                            <a href="{{ submission.file.url }}"
+                                               target="_blank">
+                                                View File
+                                            </a>
+
+                                        {% else %}
+
+                                            No file
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No submissions found.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+
+<!-- MENTOR REVIEWS -->
+
+<section id="reviews" style="margin-top: 40px;">
+
+    <h2 class="section-heading">Mentor Reviews</h2>
+
+    {% for submission in submissions %}
+
+        {% if submission.reviews.exists %}
+
+            {% for review in submission.reviews.all %}
+
+                <div class="submission-section">
+
+                    <h3>{{ submission.project.title }}</h3>
+
+                    <p><strong>Version:</strong> V{{ submission.version }}</p>
+
+                    <p><strong>Mentor:</strong> {{ review.mentor.username }}</p>
+
+                    <p><strong>Decision:</strong> {{ review.get_decision_display }}</p>
+
+                    <p><strong>Feedback Comments:</strong></p>
+
+                    <p>{{ review.comments }}</p>
+
+                    <p>
+                        <strong>Reviewed Date:</strong>
+                        {{ review.reviewed_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% empty %}
+
+        <div class="submission-section">
+            <p>No submissions available yet.</p>
+        </div>
+
+    {% endfor %}
+
+</section>
+
+</main>
+
+
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>© 2026 MentorHub. Student Review Portal.</p>
+
+    </footer>
+
+</body>
+
+</html>
