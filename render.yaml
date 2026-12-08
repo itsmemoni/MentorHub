@@ -18,6 +18,8 @@ services:
           property: connectionString
       - key: ALLOWED_HOSTS
         value: mentorhub.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://mentorhub.onrender.com
 
 databases:
   - name: mentorhub-db
